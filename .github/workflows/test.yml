@@ -87,6 +87,23 @@ jobs:
 
     - run: RICHGO_FORCE_COLOR=1 PATH=$HOME/go/bin/:$PATH make richtest
 
+    - name: Generate coverage
+      if: matrix.platform == 'ubuntu' && matrix.go == 24
+      run: go test -coverprofile=coverage.out ./...
+
+    - name: Convert coverage to Cobertura format
+      if: matrix.platform == 'ubuntu' && matrix.go == 24
+      run: |
+        go install github.com/boumenot/gocover-cobertura@latest
+        $HOME/go/bin/gocover-cobertura < coverage.out > cobertura.xml
+
+    - name: Upload coverage to Qlty
+      if: matrix.platform == 'ubuntu' && matrix.go == 24
+      uses: qltysh/qlty-action/coverage@v2
+      with:
+        files: cobertura.xml
+        token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
+
 
   test-win:
     name: MINGW64
