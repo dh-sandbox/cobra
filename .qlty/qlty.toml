@@ -1,0 +1,55 @@
+# This configuration was generated with the setup-qlty-toml skill.
+# For reference: https://docs.qlty.sh/qlty-toml
+config_version = "0"
+
+exclude_patterns = [
+  "**/vendor/**",
+  "**/testdata/**",
+]
+
+test_patterns = [
+  "**/*_test.go",
+  "**/test/**",
+]
+
+[smells]
+mode = "comment"
+
+# Go functions often take more parameters due to error-handling patterns
+[language.go.smells]
+function_parameters.threshold = 6
+
+# REQUIRED — points to the built-in Qlty plugin registry. Do not omit this block.
+[[source]]
+name = "default"
+default = true
+
+# Language linter
+[[plugin]]
+name = "golangci-lint"
+mode = "comment"
+config_files = [".golangci.yml"]
+
+# Formatters (golangci-lint handles gofmt via its formatters config — no separate gofmt needed)
+
+# Security scanners
+[[plugin]]
+name = "trufflehog"
+mode = "block"
+
+[[plugin]]
+name = "osv-scanner"
+mode = "block"
+
+# Cross-language tools
+[[plugin]]
+name = "actionlint"
+mode = "comment"
+
+[[plugin]]
+name = "yamllint"
+mode = "comment"
+
+[[plugin]]
+name = "markdownlint"
+mode = "comment"
